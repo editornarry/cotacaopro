@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CotaçãoPRO — Planos</title>
+<link rel="stylesheet" href="css/design.css">
+<style>
+body {
+  background: linear-gradient(160deg, #00142e 0%, #002458 45%, #003d7a 80%, #004e9a 100%);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 64px 20px 80px;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Orbs decorativos Frutiger Aero */
+.orb { position: fixed; border-radius: 50%; pointer-events: none; filter: blur(80px); opacity: 0.2; }
+.orb-1 { width: 500px; height: 500px; background: radial-gradient(circle, #4fc3f7, transparent); top: -100px; left: -100px; animation: orbFloat 16s ease-in-out infinite alternate; }
+.orb-2 { width: 400px; height: 400px; background: radial-gradient(circle, #0288d1, transparent); bottom: -80px; right: -80px; animation: orbFloat 20s ease-in-out infinite alternate-reverse; }
+.orb-3 { width: 300px; height: 300px; background: radial-gradient(circle, #81d4fa, transparent); top: 50%; left: 50%; transform: translate(-50%,-50%); animation: orbFloat 24s ease-in-out infinite alternate; }
+
+/* Grid pattern */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+  background-size: 48px 48px;
+  pointer-events: none; z-index: 0;
+}
+
+.content { position: relative; z-index: 1; width: 100%; max-width: 1000px; display: flex; flex-direction: column; align-items: center; }
+
+/* Nav back */
+.top-nav {
+  width: 100%; display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 52px;
+}
+.logo-link {
+  display: flex; align-items: center; gap: 10px;
+  text-decoration: none;
+  font-size: 1rem; font-weight: 800; color: white; letter-spacing: -0.3px;
+}
+.logo-icon {
+  width: 34px; height: 34px; border-radius: 9px;
+  background: linear-gradient(135deg, #0063c5, #1a7de0);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  box-shadow: 0 4px 12px rgba(0,84,166,0.5), 0 1px 0 rgba(255,255,255,0.2) inset;
+}
+.back-btn {
+  display: flex; align-items: center; gap: 6px;
+  padding: 8px 16px; border-radius: var(--r-pill);
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.15);
+  color: rgba(255,255,255,0.65);
+  font-size: 0.82rem; font-weight: 600;
+  cursor: pointer; text-decoration: none;
+  transition: all 0.18s;
+}
+.back-btn:hover { background: rgba(255,255,255,0.14); color: white; }
+
+/* Hero */
+.hero { text-align: center; margin-bottom: 52px; }
+.hero-tag {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(0,99,197,0.3);
+  border: 1px solid rgba(100,180,255,0.3);
+  border-radius: var(--r-pill);
+  padding: 5px 14px;
+  font-size: 0.72rem; font-weight: 700; color: #93c5fd;
+  text-transform: uppercase; letter-spacing: 1px;
+  margin-bottom: 18px;
+}
+.hero h1 {
+  font-size: 2.8rem; font-weight: 900;
+  color: white; letter-spacing: -1px; line-height: 1.12; margin-bottom: 16px;
+}
+.hero h1 span {
+  background: linear-gradient(90deg, #60a5fa 0%, #93c5fd 50%, #bae6fd 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.hero p { font-size: 1rem; color: rgba(255,255,255,0.5); line-height: 1.7; max-width: 480px; margin: 0 auto; }
+
+/* Pricing cards */
+.pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  width: 100%;
+  margin-bottom: 52px;
+}
+
+.pc {
+  background: rgba(255,255,255,0.04);
+  border: 1.5px solid rgba(255,255,255,0.1);
+  border-radius: 22px;
+  padding: 28px 24px 24px;
+  display: flex; flex-direction: column;
+  position: relative;
+  transition: all 0.25s;
+}
+.pc:hover {
+  background: rgba(255,255,255,0.07);
+  border-color: rgba(255,255,255,0.2);
+  transform: translateY(-4px);
+  box-shadow: 0 20px 48px rgba(0,0,0,0.25);
+}
+.pc.featured {
+  /* Frutiger Aero glass no card em destaque */
+  background: linear-gradient(160deg,
+    rgba(0,80,180,0.45) 0%,
+    rgba(0,60,150,0.4) 50%,
+    rgba(0,40,120,0.5) 100%);
+  border-color: rgba(100,180,255,0.4);
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,0.08) inset,
+    0 12px 40px rgba(0,60,180,0.35);
+  backdrop-filter: blur(10px);
+}
+.pc.featured:hover { transform: translateY(-6px); box-shadow: 0 24px 56px rgba(0,60,180,0.4); }
+
+.pc-popular {
+  position: absolute; top: -13px; left: 50%; transform: translateX(-50%);
+  background: linear-gradient(135deg, #0063c5, #1a7de0);
+  border: 1px solid rgba(255,255,255,0.3);
+  box-shadow: 0 2px 10px rgba(0,84,166,0.4), 0 1px 0 rgba(255,255,255,0.25) inset;
+  color: white; font-size: 0.62rem; font-weight: 800;
+  letter-spacing: 1.2px; text-transform: uppercase;
+  padding: 4px 14px; border-radius: 100px;
+  white-space: nowrap;
+}
+
+.pc-name { font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1.2px; color: rgba(255,255,255,0.4); margin-bottom: 14px; }
+.pc-price { display: flex; align-items: baseline; gap: 4px; margin-bottom: 5px; }
+.pc-amount { font-size: 2.8rem; font-weight: 900; color: white; letter-spacing: -1.5px; line-height: 1; }
+.pc-period { font-size: 0.88rem; color: rgba(255,255,255,0.4); }
+.pc-tagline { font-size: 0.82rem; color: rgba(255,255,255,0.38); margin-bottom: 24px; }
+
+.pc-sep { height: 1px; background: rgba(255,255,255,0.08); margin-bottom: 20px; }
+
+.pc-features { display: flex; flex-direction: column; gap: 10px; flex: 1; margin-bottom: 26px; }
+.pc-feat { display: flex; align-items: flex-start; gap: 10px; font-size: 0.84rem; color: rgba(255,255,255,0.72); line-height: 1.4; }
+.feat-ic { font-size: 11px; flex-shrink: 0; margin-top: 2px; width: 16px; text-align: center; }
+.pc-feat.off { color: rgba(255,255,255,0.25); }
+.pc-feat.off .feat-ic { color: rgba(255,255,255,0.2); }
+
+/* Botões Frutiger Aero nos cards */
+.btn-pc {
+  width: 100%; padding: 12px 16px;
+  border-radius: var(--r-pill);
+  font-family: var(--font); font-size: 0.88rem; font-weight: 700;
+  cursor: pointer; transition: all 0.2s;
+  letter-spacing: 0.2px;
+}
+.btn-pc-glass {
+  background: linear-gradient(180deg,
+    rgba(255,255,255,0.92) 0%,
+    rgba(200,232,255,0.88) 40%,
+    rgba(120,195,255,0.82) 100%);
+  border: 1.5px solid rgba(150,210,255,0.7);
+  box-shadow:
+    0 4px 16px rgba(0,84,166,0.25),
+    0 1px 0 rgba(255,255,255,0.9) inset,
+    0 -1px 0 rgba(0,84,166,0.1) inset;
+  color: #003d7a;
+  text-shadow: 0 1px 0 rgba(255,255,255,0.6);
+}
+.btn-pc-glass:hover {
+  background: linear-gradient(180deg, #fff 0%, #e0f2ff 40%, #a8dcff 100%);
+  box-shadow: 0 6px 22px rgba(0,84,166,0.35), 0 1px 0 white inset;
+  transform: translateY(-1px);
+}
+.btn-pc-outline {
+  background: rgba(255,255,255,0.07);
+  border: 1.5px solid rgba(255,255,255,0.18);
+  color: rgba(255,255,255,0.75);
+}
+.btn-pc-outline:hover { background: rgba(255,255,255,0.13); color: white; border-color: rgba(255,255,255,0.3); }
+
+/* Demo CTA */
+.demo-cta {
+  width: 100%;
+  background: linear-gradient(135deg,
+    rgba(255,255,255,0.07) 0%,
+    rgba(200,232,255,0.06) 100%);
+  border: 1.5px solid rgba(255,255,255,0.1);
+  border-radius: 20px;
+  padding: 28px 32px;
+  display: flex; align-items: center; gap: 24px;
+  margin-bottom: 48px;
+  backdrop-filter: blur(10px);
+}
+.demo-icon {
+  width: 52px; height: 52px; border-radius: 14px; flex-shrink: 0;
+  background: linear-gradient(135deg, rgba(0,99,197,0.6), rgba(0,180,255,0.4));
+  border: 1px solid rgba(255,255,255,0.2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px;
+  box-shadow: 0 4px 16px rgba(0,84,166,0.3), 0 1px 0 rgba(255,255,255,0.15) inset;
+}
+.demo-text { flex: 1; }
+.demo-text h3 { font-size: 1rem; font-weight: 800; color: white; margin-bottom: 4px; }
+.demo-text p  { font-size: 0.82rem; color: rgba(255,255,255,0.48); }
+.btn-demo {
+  background: linear-gradient(180deg, rgba(255,255,255,0.88) 0%, rgba(190,228,255,0.85) 50%, rgba(100,190,255,0.8) 100%);
+  border: 1.5px solid rgba(140,205,255,0.65);
+  box-shadow: 0 4px 14px rgba(0,84,166,0.22), 0 1px 0 rgba(255,255,255,0.9) inset;
+  color: #003d7a; font-family: var(--font); font-size: 0.85rem; font-weight: 700;
+  padding: 10px 22px; border-radius: var(--r-pill);
+  cursor: pointer; white-space: nowrap; text-decoration: none;
+  display: inline-flex; align-items: center; gap: 7px;
+  transition: all 0.2s;
+  text-shadow: 0 1px 0 rgba(255,255,255,0.5);
+}
+.btn-demo:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(0,84,166,0.32), 0 1px 0 white inset; }
+
+/* FAQ */
+.faq { width: 100%; max-width: 680px; }
+.faq-title { text-align: center; font-size: 1.3rem; font-weight: 800; color: white; margin-bottom: 22px; }
+.faq-item {
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  padding: 16px 0;
+}
+.faq-item summary {
+  font-size: 0.9rem; font-weight: 600; color: rgba(255,255,255,0.72);
+  list-style: none; display: flex; justify-content: space-between; align-items: center;
+  cursor: pointer;
+}
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary::after { content: '+'; font-size: 1.1rem; color: rgba(255,255,255,0.3); transition: transform 0.2s; }
+.faq-item[open] summary::after { content: '−'; }
+.faq-item p { font-size: 0.84rem; color: rgba(255,255,255,0.42); line-height: 1.75; margin-top: 10px; padding-left: 2px; }
+
+.dev-credit { margin-top: 40px; font-size: 0.72rem; color: rgba(255,255,255,0.2); letter-spacing: 0.3px; }
+
+@media (max-width: 800px) {
+  .pricing-grid { grid-template-columns: 1fr; }
+  .hero h1 { font-size: 2rem; }
+  .demo-cta { flex-direction: column; text-align: center; }
+  .top-nav .logo-link span { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+
+<div class="content">
+
+  <div class="top-nav">
+    <a class="logo-link" href="index.html">
+      <div class="logo-icon">💊</div>
+      <span>CotaçãoPRO</span>
+    </a>
+    <a class="back-btn" onclick="history.back()">← Voltar</a>
+  </div>
+
+  <div class="hero">
+    <div class="hero-tag">💊 Planos de Saúde · Corretores</div>
+    <h1>Planos <span>simples</span><br>e transparentes.</h1>
+    <p>Escolha o plano certo para a sua corretora. Cancele quando quiser, sem burocracia.</p>
+  </div>
+
+  <div class="pricing-grid">
+
+    <!-- GRÁTIS -->
+    <div class="pc">
+      <div class="pc-name">Básico</div>
+      <div class="pc-price"><span class="pc-amount">Grátis</span></div>
+      <div class="pc-tagline">Para experimentar</div>
+      <div class="pc-sep"></div>
+      <div class="pc-features">
+        <div class="pc-feat"><span class="feat-ic">✓</span>5 cotações por mês</div>
+        <div class="pc-feat"><span class="feat-ic">✓</span>PDF profissional</div>
+        <div class="pc-feat"><span class="feat-ic">✓</span>Envio por WhatsApp</div>
+        <div class="pc-feat off"><span class="feat-ic">✕</span>Cotações ilimitadas</div>
+        <div class="pc-feat off"><span class="feat-ic">✕</span>Seus dados no PDF</div>
+        <div class="pc-feat off"><span class="feat-ic">✕</span>Parcial + Total simultâneo</div>
+        <div class="pc-feat off"><span class="feat-ic">✕</span>Rede de atendimento no PDF</div>
+      </div>
+      <button class="btn-pc btn-pc-outline" onclick="voltarApp()">Continuar Grátis</button>
+    </div>
+
+    <!-- PRO -->
+    <div class="pc featured">
+      <div class="pc-popular">⭐ Mais popular</div>
+      <div class="pc-name">PRO</div>
+      <div class="pc-price"><span class="pc-amount">R$29</span><span class="pc-period">/mês</span></div>
+      <div class="pc-tagline">Para corretores ativos</div>
+      <div class="pc-sep"></div>
+      <div class="pc-features">
+        <div class="pc-feat"><span class="feat-ic">✓</span>Cotações ilimitadas</div>
+        <div class="pc-feat"><span class="feat-ic">✓</span>PDF com seu nome, tel. e SUSEP</div>
+        <div class="pc-feat"><span class="feat-ic">✓</span>Parcial + Total no mesmo PDF</div>
+        <div class="pc-feat"><span class="feat-ic">✓</span>Rede de atendimento no PDF</div>
+        <div class="pc-feat"><span class="feat-ic">✓</span>Envio direto por WhatsApp</div>
+        <div class="pc-feat"><span class="feat-ic">✓</span>Histórico completo</div>
+        <div class="pc-feat"><span class="feat-ic">✓</span>Suporte prioritário</div>
+      </div>
+      <button class="btn-pc btn-pc-glass" onclick="assinarPRO()">⭐ Assinar PRO agora</button>
+    </div>
+
+    <!-- CORRETORA -->
+    <div class="pc">
+      <div class="pc-name">Corretora</div>
+      <div class="pc-price"><span class="pc-amount">R$89</span><span class="pc-period">/mês</span></div>
+      <div class="pc-tagline">Para equipes</div>
+      <div class="pc-sep"></div>
+      <div class="pc-features">
+        <div class="pc-feat"><span class="feat-ic">✓</span>Tudo do PRO</div>
+        <div class="pc-feat"><span class="feat-ic">✓</span>Até 5 corretores na conta</div>
+        <div class="pc-feat"><span class="feat-ic">✓</span>Logo da corretora no PDF</div>
+        <div class="pc-feat"><span class="feat-ic">✓</span>Painel gerencial</div>
+        <div class="pc-feat"><span class="feat-ic">✓</span>Relatórios mensais</div>
+        <div class="pc-feat"><span class="feat-ic">✓</span>Múltiplas operadoras</div>
+        <div class="pc-feat"><span class="feat-ic">✓</span>Onboarding dedicado</div>
+      </div>
+      <button class="btn-pc btn-pc-outline" onclick="falarVendas()">Falar com vendas →</button>
+    </div>
+
+  </div><!-- /pricing-grid -->
+
+  <!-- Demo CTA -->
+  <div class="demo-cta">
+    <div class="demo-icon">🎯</div>
+    <div class="demo-text">
+      <h3>Quer ver antes de comprar?</h3>
+      <p>Acesse a versão de demonstração completa — sem cadastro, sem cartão.</p>
+    </div>
+    <a class="btn-demo" href="demo.html" target="_blank">🔍 Ver demonstração →</a>
+  </div>
+
+  <!-- FAQ -->
+  <div class="faq">
+    <div class="faq-title">Perguntas frequentes</div>
+
+    <details class="faq-item">
+      <summary>Posso cancelar quando quiser?</summary>
+      <p>Sim. Cancele a qualquer momento pelo Hotmart, sem taxas nem burocracia. O acesso continua ativo até o fim do período pago.</p>
+    </details>
+
+    <details class="faq-item">
+      <summary>Posso compartilhar minha conta?</summary>
+      <p>Não. Cada conta é monitorada individualmente. Se outro dispositivo fizer login com suas credenciais, sua sessão atual é encerrada automaticamente. Cada corretor precisa da própria assinatura.</p>
+    </details>
+
+    <details class="faq-item">
+      <summary>Como funciona o pagamento?</summary>
+      <p>Pelo Hotmart, com cartão de crédito, PIX ou boleto. A assinatura renova automaticamente todo mês e o acesso é liberado em até 5 minutos após o pagamento.</p>
+    </details>
+
+    <details class="faq-item">
+      <summary>As tabelas de preço são atualizadas automaticamente?</summary>
+      <p>Sim. Quando a operadora atualiza os preços, o administrador do sistema atualiza no painel master e todos os corretores veem os novos valores imediatamente — sem precisar fazer nada.</p>
+    </details>
+
+    <details class="faq-item">
+      <summary>Funciona no celular?</summary>
+      <p>Totalmente. O sistema é responsivo e funciona em qualquer smartphone. Gere cotações e envie por WhatsApp direto do celular.</p>
+    </details>
+  </div>
+
+  <div class="dev-credit">Desenvolvido por Narry</div>
+
+</div><!-- /content -->
+
+<script>
+function voltarApp() {
+  window.location.href = document.referrer.includes('app.html') ? 'app.html' : 'index.html';
+}
+function assinarPRO() {
+  // Substitua pela URL real do produto no Hotmart
+  window.open('https://hotmart.com/product/SEU-LINK-AQUI', '_blank');
+}
+function falarVendas() {
+  window.open('https://wa.me/5592999999999?text=Olá! Tenho interesse no plano Corretora do CotaçãoPRO.', '_blank');
+}
+</script>
+</body>
+</html>

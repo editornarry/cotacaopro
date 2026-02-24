@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CotaçãoPRO — Admin</title>
+<link rel="stylesheet" href="css/design.css">
+<style>
+.admin-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+.admin-table thead { background: var(--bg2); border-bottom: 2px solid var(--border); }
+.admin-table th { padding: 10px 14px; text-align: left; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--ink4); }
+.admin-table td { padding: 11px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.admin-table tbody tr:hover { background: var(--bg2); }
+.admin-table tbody tr:last-child td { border-bottom: none; }
+
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.6); backdrop-filter: blur(6px); z-index: 500; align-items: center; justify-content: center; }
+.modal-overlay.open { display: flex; }
+.modal-box { background: var(--white); border-radius: var(--r-xl); width: 95%; max-width: 560px; max-height: 90vh; overflow-y: auto; box-shadow: var(--sh-lg); }
+.modal-box .card-header { border-radius: var(--r-xl) var(--r-xl) 0 0; }
+
+.status-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+.dot-green  { background: var(--green); }
+.dot-red    { background: var(--red); }
+.dot-amber  { background: var(--amber); }
+
+.section-tabs { display: flex; gap: 2px; background: var(--bg2); border-radius: var(--r-sm); padding: 3px; margin-bottom: 20px; }
+.s-tab { flex: 1; padding: 8px 12px; border-radius: 8px; border: none; font-family: var(--font); font-size: 0.82rem; font-weight: 600; cursor: pointer; color: var(--ink4); background: transparent; transition: all 0.15s; text-align: center; }
+.s-tab.active { background: var(--white); color: var(--ink); box-shadow: var(--sh-sm); }
+</style>
+</head>
+<body>
+
+<div class="app-layout">
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">⚙️</div>
+      <div>
+        <div class="brand-name">CotaçãoPRO</div>
+        <div class="brand-tag">Painel Master</div>
+      </div>
+    </div>
+    <div class="sidebar-nav">
+      <div class="nav-section">Gestão</div>
+      <div class="nav-item active" onclick="navTo('usuarios')" id="nav-usuarios"><span class="nav-icon">👥</span> Usuários</div>
+      <div class="nav-item" onclick="navTo('tabelas')" id="nav-tabelas"><span class="nav-icon">📊</span> Tabelas de Preço</div>
+      <div class="nav-item" onclick="navTo('operadoras')" id="nav-operadoras"><span class="nav-icon">🏥</span> Operadoras</div>
+      <div class="nav-item" onclick="navTo('rede')" id="nav-rede"><span class="nav-icon">🗺</span> Rede Atendimento</div>
+      <div class="nav-section" style="margin-top:8px;">Sistema</div>
+      <div class="nav-item" onclick="window.location.href='app.html'"><span class="nav-icon">🔄</span> Ir para o App</div>
+    </div>
+    <div class="sidebar-footer">
+      <div class="user-pill" onclick="Auth.logout()">
+        <div class="avatar" style="background:linear-gradient(135deg,#dc2626,#7c3aed);">M</div>
+        <div>
+          <div class="user-name">Master</div>
+          <div class="user-sub">Sair do sistema</div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <span class="page-title" id="pageTitle">Usuários</span>
+      </div>
+      <div class="topbar-right">
+        <button class="btn btn-primary" id="btnAdicionar" onclick="abrirModal()">+ Adicionar</button>
+      </div>
+    </div>
+
+    <!-- ── USUÁRIOS ── -->
+    <div id="pageUsuarios" class="page-body fade-in">
+      <div class="stat-grid" style="margin-bottom:20px;">
+        <div class="stat-card blue"><span class="stat-icon">👥</span><div class="stat-label">Total</div><div class="stat-value" id="stUsers">—</div></div>
+        <div class="stat-card green"><span class="stat-icon">⭐</span><div class="stat-label">PRO</div><div class="stat-value" id="stPro">—</div></div>
+        <div class="stat-card amber"><span class="stat-icon">🆓</span><div class="stat-label">Grátis</div><div class="stat-value" id="stGratis">—</div></div>
+        <div class="stat-card purple"><span class="stat-icon">📋</span><div class="stat-label">Cotações hoje</div><div class="stat-value" id="stCotHoje">—</div></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title"><span class="card-title-icon">👥</span>Corretores cadastrados</span>
+          <input type="text" class="input" style="width:220px;" placeholder="🔍 Buscar..." id="buscarUser" oninput="filtrarUsers()">
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="admin-table" id="tabelaUsers">
+            <thead><tr>
+              <th>Nome</th><th>E-mail</th><th>Plano</th><th>Status</th><th>Cotações</th><th>Cadastro</th><th>Ações</th>
+            </tr></thead>
+            <tbody id="bodyUsers"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── TABELAS ── -->
+    <div id="pageTabelas" class="page-body fade-in" style="display:none;">
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-header">
+          <span class="card-title"><span class="card-title-icon">🔍</span>Filtrar</span>
+        </div>
+        <div class="card-body" style="display:flex;gap:12px;flex-wrap:wrap;">
+          <select class="input" style="width:200px;" id="filtOpTab" onchange="carregarTabPrecos()">
+            <option value="">Todas operadoras</option>
+          </select>
+          <select class="input" style="width:200px;" id="filtTipoTab" onchange="carregarTabPrecos()">
+            <option value="">Todos os tipos</option>
+          </select>
+          <select class="input" style="width:180px;" id="filtPlanoTab" onchange="carregarTabPrecos()">
+            <option value="">Todos os planos</option>
+          </select>
+          <select class="input" style="width:160px;" id="filtCopartTab" onchange="carregarTabPrecos()">
+            <option value="">Copart.</option>
+            <option value="PARCIAL">PARCIAL</option>
+            <option value="TOTAL">TOTAL</option>
+          </select>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title"><span class="card-title-icon">💰</span>Tabela de Preços</span>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-secondary btn-sm" onclick="exportarCSV()">📥 Exportar CSV</button>
+            <button class="btn btn-primary btn-sm" onclick="abrirModalPreco()">+ Adicionar linha</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="admin-table" id="tabelaPrecos">
+            <thead><tr>
+              <th>Operadora</th><th>Tipo</th><th>Plano</th><th>Copart.</th><th>Faixa</th><th>Cobertura</th><th>Valor</th><th>Val. Desc.</th><th>Ativo</th><th>Ações</th>
+            </tr></thead>
+            <tbody id="bodyPrecos"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── OPERADORAS ── -->
+    <div id="pageOperadoras" class="page-body fade-in" style="display:none;">
+      <div class="g2">
+        <div class="card">
+          <div class="card-header"><span class="card-title"><span class="card-title-icon">🏥</span>Operadoras</span></div>
+          <div style="overflow-x:auto;">
+            <table class="admin-table">
+              <thead><tr><th>Nome</th><th>Cor</th><th>Status</th><th>Ações</th></tr></thead>
+              <tbody id="bodyOps"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title"><span class="card-title-icon">📋</span>Tipos de Contrato</span></div>
+          <div style="overflow-x:auto;">
+            <table class="admin-table">
+              <thead><tr><th>Operadora</th><th>Nome</th><th>Status</th><th>Ações</th></tr></thead>
+              <tbody id="bodyTipos"></tbody>
+            </table>
+          </div>
+          <div class="card-body" style="border-top:1px solid var(--border);padding-top:14px;">
+            <div class="form-row" style="margin-bottom:10px;">
+              <div><label class="label">Operadora</label><select class="input" id="novoTipoOp" id="novoTipoOp"></select></div>
+              <div><label class="label">Nome do tipo</label><input type="text" class="input" id="novoTipoNome" placeholder="Ex: PME / ADM"></div>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="adicionarTipo()">+ Adicionar Tipo</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── REDE ── -->
+    <div id="pageRede" class="page-body fade-in" style="display:none;">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title"><span class="card-title-icon">🗺</span>Rede de Atendimento</span>
+          <button class="btn btn-primary btn-sm" onclick="abrirModalRede()">+ Adicionar Unidade</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="admin-table">
+            <thead><tr><th>Operadora</th><th>Tipo</th><th>Nome</th><th>Cidade/UF</th><th>Endereço</th><th>Telefone</th><th>Status</th><th>Ações</th></tr></thead>
+            <tbody id="bodyRede"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── MODAL USUÁRIO ── -->
+<div class="modal-overlay" id="modalUser">
+  <div class="modal-box">
+    <div class="card-header">
+      <span class="card-title">Editar Usuário</span>
+      <button class="btn btn-ghost btn-sm" onclick="fecharModal('modalUser')">✕</button>
+    </div>
+    <div class="card-body" style="display:flex;flex-direction:column;gap:14px;">
+      <input type="hidden" id="editUserId">
+      <div class="form-row">
+        <div><label class="label">Nome</label><input type="text" class="input" id="editNome"></div>
+        <div><label class="label">Telefone</label><input type="text" class="input" id="editTel"></div>
+      </div>
+      <div class="form-row">
+        <div>
+          <label class="label">Plano</label>
+          <select class="input" id="editPlano">
+            <option value="gratis">Grátis</option>
+            <option value="pro">PRO</option>
+            <option value="corretora">Corretora</option>
+            <option value="master">Master</option>
+          </select>
+        </div>
+        <div>
+          <label class="label">Status</label>
+          <select class="input" id="editAtivo">
+            <option value="true">Ativo</option>
+            <option value="false">Bloqueado</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div><label class="label">SUSEP</label><input type="text" class="input" id="editSusep"></div>
+        <div><label class="label">Hotmart ID</label><input type="text" class="input" id="editHotmart"></div>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button class="btn btn-secondary" onclick="fecharModal('modalUser')">Cancelar</button>
+        <button class="btn btn-primary" onclick="salvarUser()">Salvar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── MODAL PREÇO ── -->
+<div class="modal-overlay" id="modalPreco">
+  <div class="modal-box">
+    <div class="card-header">
+      <span class="card-title" id="modalPrecoTitulo">Adicionar Preço</span>
+      <button class="btn btn-ghost btn-sm" onclick="fecharModal('modalPreco')">✕</button>
+    </div>
+    <div class="card-body" style="display:flex;flex-direction:column;gap:12px;">
+      <input type="hidden" id="editPrecoId">
+      <div class="form-row">
+        <div><label class="label">Operadora</label><select class="input" id="mpOperadora" onchange="mpLoadTipos()"></select></div>
+        <div><label class="label">Tipo</label><select class="input" id="mpTipo" onchange="mpLoadPlanos()"></select></div>
+      </div>
+      <div class="form-row">
+        <div><label class="label">Plano</label><select class="input" id="mpPlano"></select></div>
+        <div>
+          <label class="label">Coparticipação</label>
+          <select class="input" id="mpCopart">
+            <option value="PARCIAL">PARCIAL</option>
+            <option value="TOTAL">TOTAL</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div>
+          <label class="label">Faixa Etária</label>
+          <select class="input" id="mpFaixa">
+            <option>0-18</option><option>19-23</option><option>24-28</option>
+            <option>29-33</option><option>34-38</option><option>39-43</option>
+            <option>44-48</option><option>49-53</option><option>54-58</option><option>59+</option>
+          </select>
+        </div>
+        <div>
+          <label class="label">Cobertura</label>
+          <select class="input" id="mpCobertura">
+            <option value="amb">Ambulatorial</option>
+            <option value="enf">Enfermaria</option>
+            <option value="apt">Apartamento</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div><label class="label">Valor Normal (R$)</label><input type="number" step="0.01" class="input" id="mpValor" placeholder="0.00"></div>
+        <div><label class="label">Valor com Desconto (R$) — opcional</label><input type="number" step="0.01" class="input" id="mpValorDesc" placeholder="Deixe vazio = 15% auto"></div>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:4px;">
+        <button class="btn btn-secondary" onclick="fecharModal('modalPreco')">Cancelar</button>
+        <button class="btn btn-primary" onclick="salvarPreco()">Salvar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── MODAL REDE ── -->
+<div class="modal-overlay" id="modalRede">
+  <div class="modal-box">
+    <div class="card-header">
+      <span class="card-title" id="modalRedeTitulo">Adicionar Unidade</span>
+      <button class="btn btn-ghost btn-sm" onclick="fecharModal('modalRede')">✕</button>
+    </div>
+    <div class="card-body" style="display:flex;flex-direction:column;gap:12px;">
+      <input type="hidden" id="editRedeId">
+      <div class="form-row">
+        <div><label class="label">Operadora</label><select class="input" id="mrOperadora"></select></div>
+        <div>
+          <label class="label">Tipo</label>
+          <select class="input" id="mrTipo">
+            <option value="hospital">Hospital</option>
+            <option value="hapClinica">HapClínica</option>
+            <option value="prontoAtendimento">Pronto Atendimento</option>
+            <option value="laboratorio">Laboratório</option>
+          </select>
+        </div>
+      </div>
+      <div><label class="label">Nome da Unidade</label><input type="text" class="input" id="mrNome" placeholder="Ex: Hospital Hapvida Adrianópolis"></div>
+      <div class="form-row">
+        <div><label class="label">Cidade</label><input type="text" class="input" id="mrCidade" placeholder="Manaus"></div>
+        <div><label class="label">UF</label><input type="text" class="input" id="mrEstado" placeholder="AM" maxlength="2"></div>
+      </div>
+      <div><label class="label">Endereço</label><input type="text" class="input" id="mrEndereco" placeholder="Av. ..."></div>
+      <div class="form-row">
+        <div><label class="label">Telefone</label><input type="text" class="input" id="mrTelefone" placeholder="(92) 3000-0000"></div>
+        <div><label class="label">Ordem</label><input type="number" class="input" id="mrOrdem" value="0"></div>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:4px;">
+        <button class="btn btn-secondary" onclick="fecharModal('modalRede')">Cancelar</button>
+        <button class="btn btn-primary" onclick="salvarRede()">Salvar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="js/supabase.js"></script>
+<script src="js/auth.js"></script>
+<script>
+let ADMIN = { user: null, users: [], tabelas: null, precos: [], rede: [] };
+
+(async () => {
+  const result = await requireAuth(true);
+  if (!result) return;
+  ADMIN.user = result.user;
+  await carregarTudo();
+  navTo('usuarios');
+})();
+
+// ─────────────────────────────────────────────────
+// NAV
+// ─────────────────────────────────────────────────
+function navTo(page) {
+  ['usuarios','tabelas','operadoras','rede'].forEach(p => {
+    const el = document.getElementById('page' + p.charAt(0).toUpperCase() + p.slice(1));
+    if (el) el.style.display = p === page ? '' : 'none';
+    const n = document.getElementById('nav-' + p);
+    if (n) n.classList.toggle('active', p === page);
+  });
+  const titles = { usuarios:'Usuários', tabelas:'Tabelas de Preço', operadoras:'Operadoras & Tipos', rede:'Rede de Atendimento' };
+  document.getElementById('pageTitle').textContent = titles[page] || page;
+
+  const addLabels = { usuarios:'+ Usuário', tabelas:'+ Preço', operadoras:'+ Operadora', rede:'+ Unidade' };
+  document.getElementById('btnAdicionar').textContent = addLabels[page] || '+ Adicionar';
+  document.getElementById('btnAdicionar').onclick = () => {
+    if (page === 'tabelas')   abrirModalPreco();
+    if (page === 'rede')      abrirModalRede();
+    if (page === 'operadoras') abrirModalOp();
+  };
+}
+
+// ─────────────────────────────────────────────────
+// CARREGAR DADOS
+// ─────────────────────────────────────────────────
+async function carregarTudo() {
+  await Promise.all([
+    carregarUsers(),
+    carregarOperadasAdmin(),
+    carregarTabPrecos(),
+    carregarRedeAdmin()
+  ]);
+}
+
+async function carregarUsers() {
+  const { data } = await db.from('profiles').select('*').order('criado_em', { ascending: false });
+  ADMIN.users = data || [];
+  renderUsers(ADMIN.users);
+  // stats
+  const pro     = ADMIN.users.filter(u => ['pro','corretora'].includes(u.plano)).length;
+  const gratis  = ADMIN.users.filter(u => u.plano === 'gratis').length;
+  document.getElementById('stUsers').textContent  = ADMIN.users.length;
+  document.getElementById('stPro').textContent    = pro;
+  document.getElementById('stGratis').textContent = gratis;
+
+  const hoje = new Date().toISOString().slice(0,10);
+  const { count } = await db.from('cotacoes').select('id', { count: 'exact', head: true })
+    .gte('criado_em', hoje + 'T00:00:00Z');
+  document.getElementById('stCotHoje').textContent = count ?? 0;
+}
+
+function renderUsers(users) {
+  const planoLabel = { gratis:'🆓 Grátis', pro:'⭐ PRO', corretora:'🏢 Corretora', master:'⚙️ Master' };
+  document.getElementById('bodyUsers').innerHTML = users.map(u => `
+    <tr>
+      <td><strong>${u.nome || '—'}</strong></td>
+      <td style="color:var(--ink4);font-size:0.82rem;">${u.email || '—'}</td>
+      <td><span class="tag ${u.plano === 'pro' || u.plano === 'corretora' ? 'tag-blue' : 'tag-gray'}">${planoLabel[u.plano] || u.plano}</span></td>
+      <td><span class="status-dot ${u.plano_ativo ? 'dot-green' : 'dot-red'}"></span>${u.plano_ativo ? 'Ativo' : 'Bloqueado'}</td>
+      <td style="font-family:var(--mono);">${u.cotacoes_mes || 0}</td>
+      <td style="color:var(--ink5);font-size:0.8rem;">${u.criado_em ? new Date(u.criado_em).toLocaleDateString('pt-BR') : '—'}</td>
+      <td>
+        <button class="btn btn-secondary btn-sm" onclick="editarUser('${u.id}')">✏️ Editar</button>
+        <button class="btn btn-sm ${u.plano_ativo ? 'btn-danger' : 'btn-success'}" style="margin-left:4px;" onclick="toggleAtivo('${u.id}', ${u.plano_ativo})">
+          ${u.plano_ativo ? '🚫 Bloquear' : '✅ Ativar'}
+        </button>
+      </td>
+    </tr>`).join('');
+}
+
+function filtrarUsers() {
+  const q = document.getElementById('buscarUser').value.toLowerCase();
+  const filtrado = ADMIN.users.filter(u =>
+    (u.nome   || '').toLowerCase().includes(q) ||
+    (u.email  || '').toLowerCase().includes(q)
+  );
+  renderUsers(filtrado);
+}
+
+// ─────────────────────────────────────────────────
+// USUÁRIOS — CRUD
+// ─────────────────────────────────────────────────
+function abrirModal() { /* chamado pelo nav */ }
+
+function editarUser(id) {
+  const u = ADMIN.users.find(u => u.id === id);
+  if (!u) return;
+  document.getElementById('editUserId').value  = u.id;
+  document.getElementById('editNome').value    = u.nome || '';
+  document.getElementById('editTel').value     = u.telefone || '';
+  document.getElementById('editPlano').value   = u.plano || 'gratis';
+  document.getElementById('editAtivo').value   = String(u.plano_ativo !== false);
+  document.getElementById('editSusep').value   = u.susep || '';
+  document.getElementById('editHotmart').value = u.hotmart_id || '';
+  document.getElementById('modalUser').classList.add('open');
+}
+
+async function salvarUser() {
+  const id = document.getElementById('editUserId').value;
+  const updates = {
+    nome:        document.getElementById('editNome').value.trim(),
+    telefone:    document.getElementById('editTel').value.trim(),
+    plano:       document.getElementById('editPlano').value,
+    plano_ativo: document.getElementById('editAtivo').value === 'true',
+    susep:       document.getElementById('editSusep').value.trim(),
+    hotmart_id:  document.getElementById('editHotmart').value.trim(),
+    atualizado_em: new Date().toISOString()
+  };
+  const { error } = await db.from('profiles').update(updates).eq('id', id);
+  if (error) { showToast('❌ Erro ao salvar.', 'error'); return; }
+  fecharModal('modalUser');
+  showToast('✅ Usuário atualizado!', 'success');
+  await carregarUsers();
+}
+
+async function toggleAtivo(id, atual) {
+  const { error } = await db.from('profiles').update({ plano_ativo: !atual }).eq('id', id);
+  if (error) { showToast('❌ Erro.', 'error'); return; }
+  showToast(atual ? '🚫 Usuário bloqueado.' : '✅ Usuário ativado.', atual ? 'error' : 'success');
+  await carregarUsers();
+}
+
+// ─────────────────────────────────────────────────
+// TABELAS DE PREÇO
+// ─────────────────────────────────────────────────
+async function carregarOperadasAdmin() {
+  const { data: ops }   = await db.from('operadoras').select('*').order('ordem');
+  const { data: tipos } = await db.from('tipos_contrato').select('*').order('ordem');
+  const { data: planos} = await db.from('planos').select('*').order('ordem');
+  ADMIN.tabelas = { ops: ops || [], tipos: tipos || [], planos: planos || [] };
+
+  // Preencher filtros
+  const selOps = [document.getElementById('filtOpTab'), document.getElementById('mpOperadora'), document.getElementById('mrOperadora'), document.getElementById('novoTipoOp')];
+  selOps.forEach(s => {
+    if (!s) return;
+    const prefix = s.id === 'filtOpTab' ? '<option value="">Todas</option>' : '';
+    s.innerHTML = prefix + (ops || []).map(o => `<option value="${o.id}">${o.nome}</option>`).join('');
+  });
+
+  // Tipos no filtro
+  const selTipo = document.getElementById('filtTipoTab');
+  if (selTipo) selTipo.innerHTML = '<option value="">Todos</option>' + (tipos || []).map(t => `<option value="${t.id}">${t.nome}</option>`).join('');
+
+  // Planos no filtro
+  const selPlano = document.getElementById('filtPlanoTab');
+  if (selPlano) selPlano.innerHTML = '<option value="">Todos</option>' + (planos || []).map(p => `<option value="${p.id}">${p.nome}</option>`).join('');
+
+  renderOperadoras();
+}
+
+async function carregarTabPrecos() {
+  let query = db.from('tabela_precos').select('id, plano_id, copart, faixa, cobertura, valor, valor_desc, ativo');
+  const filtPlano = document.getElementById('filtPlanoTab')?.value;
+  const filtCopart = document.getElementById('filtCopartTab')?.value;
+  if (filtPlano)  query = query.eq('plano_id', filtPlano);
+  if (filtCopart) query = query.eq('copart', filtCopart);
+  query = query.order('copart').order('faixa').order('cobertura').limit(300);
+
+  const { data } = await query;
+  ADMIN.precos = data || [];
+
+  const getPlanoNome = (planoId) => ADMIN.tabelas?.planos.find(p => p.id === planoId)?.nome || '—';
+  const getTipoNome  = (planoId) => {
+    const pl = ADMIN.tabelas?.planos.find(p => p.id === planoId);
+    return ADMIN.tabelas?.tipos.find(t => t.id === pl?.tipo_contrato_id)?.nome || '—';
+  };
+  const getOpNome = (planoId) => {
+    const pl = ADMIN.tabelas?.planos.find(p => p.id === planoId);
+    const tp = ADMIN.tabelas?.tipos.find(t => t.id === pl?.tipo_contrato_id);
+    return ADMIN.tabelas?.ops.find(o => o.id === tp?.operadora_id)?.nome || '—';
+  };
+
+  const labels = { amb: 'Amb.', enf: 'Enf.', apt: 'Apt.' };
+
+  document.getElementById('bodyPrecos').innerHTML = (data || []).map(p => `
+    <tr>
+      <td>${getOpNome(p.plano_id)}</td>
+      <td>${getTipoNome(p.plano_id)}</td>
+      <td>${getPlanoNome(p.plano_id)}</td>
+      <td><span class="tag ${p.copart === 'PARCIAL' ? 'tag-amber' : 'tag-blue'}">${p.copart}</span></td>
+      <td style="font-family:var(--mono);font-size:0.82rem;">${p.faixa}</td>
+      <td>${labels[p.cobertura] || p.cobertura}</td>
+      <td style="font-family:var(--mono);font-weight:700;">${fmt(p.valor)}</td>
+      <td style="font-family:var(--mono);color:var(--green);">${p.valor_desc ? fmt(p.valor_desc) : '<span style="color:var(--ink5)">auto 15%</span>'}</td>
+      <td><span class="status-dot ${p.ativo ? 'dot-green' : 'dot-red'}"></span>${p.ativo ? 'Ativo' : 'Off'}</td>
+      <td style="display:flex;gap:6px;flex-wrap:nowrap;">
+        <button class="btn btn-secondary btn-sm" onclick="editarPreco('${p.id}')">✏️</button>
+        <button class="btn btn-sm ${p.ativo ? 'btn-danger' : 'btn-success'}" onclick="togglePreco('${p.id}',${p.ativo})">
+          ${p.ativo ? 'Off' : 'On'}
+        </button>
+      </td>
+    </tr>`).join('');
+}
+
+function abrirModalPreco(dados = null) {
+  document.getElementById('editPrecoId').value = dados?.id || '';
+  document.getElementById('modalPrecoTitulo').textContent = dados ? 'Editar Preço' : 'Adicionar Preço';
+  if (dados) {
+    document.getElementById('mpValor').value     = dados.valor || '';
+    document.getElementById('mpValorDesc').value = dados.valor_desc || '';
+    document.getElementById('mpCopart').value    = dados.copart;
+    document.getElementById('mpFaixa').value     = dados.faixa;
+    document.getElementById('mpCobertura').value = dados.cobertura;
+  } else {
+    document.getElementById('mpValor').value = '';
+    document.getElementById('mpValorDesc').value = '';
+  }
+  mpLoadTipos();
+  document.getElementById('modalPreco').classList.add('open');
+}
+
+function mpLoadTipos() {
+  const opId = document.getElementById('mpOperadora').value;
+  const tipos = (ADMIN.tabelas?.tipos || []).filter(t => t.operadora_id === opId);
+  document.getElementById('mpTipo').innerHTML = tipos.map(t => `<option value="${t.id}">${t.nome}</option>`).join('');
+  mpLoadPlanos();
+}
+function mpLoadPlanos() {
+  const tipoId = document.getElementById('mpTipo').value;
+  const planos = (ADMIN.tabelas?.planos || []).filter(p => p.tipo_contrato_id === tipoId);
+  document.getElementById('mpPlano').innerHTML = planos.map(p => `<option value="${p.id}">${p.nome}</option>`).join('');
+}
+
+async function editarPreco(id) {
+  const p = ADMIN.precos.find(p => p.id === id);
+  if (p) abrirModalPreco(p);
+}
+
+async function salvarPreco() {
+  const id      = document.getElementById('editPrecoId').value;
+  const planoId = document.getElementById('mpPlano').value;
+  const copart  = document.getElementById('mpCopart').value;
+  const faixa   = document.getElementById('mpFaixa').value;
+  const cob     = document.getElementById('mpCobertura').value;
+  const valor   = parseFloat(document.getElementById('mpValor').value);
+  const vDesc   = document.getElementById('mpValorDesc').value;
+
+  if (!planoId || !valor) { showToast('⚠️ Preencha plano e valor.', 'error'); return; }
+
+  const payload = {
+    plano_id: planoId, copart, faixa, cobertura: cob, valor,
+    valor_desc: vDesc ? parseFloat(vDesc) : null,
+    atualizado_em: new Date().toISOString()
+  };
+
+  let error;
+  if (id) {
+    ({ error } = await db.from('tabela_precos').update(payload).eq('id', id));
+  } else {
+    ({ error } = await db.from('tabela_precos').insert(payload));
+  }
+
+  if (error) { showToast('❌ Erro ao salvar.', 'error'); return; }
+  fecharModal('modalPreco');
+  showToast('✅ Preço salvo!', 'success');
+  await carregarTabPrecos();
+}
+
+async function togglePreco(id, ativo) {
+  await db.from('tabela_precos').update({ ativo: !ativo }).eq('id', id);
+  await carregarTabPrecos();
+}
+
+function exportarCSV() {
+  const rows = [['operadora','tipo','plano','copart','faixa','cobertura','valor','valor_desc']];
+  // simplificado
+  ADMIN.precos.forEach(p => {
+    rows.push([p.plano_id, p.copart, p.faixa, p.cobertura, p.valor, p.valor_desc || '']);
+  });
+  const csv = rows.map(r => r.join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `precos_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+}
+
+// ─────────────────────────────────────────────────
+// OPERADORAS
+// ─────────────────────────────────────────────────
+function renderOperadoras() {
+  const { ops, tipos } = ADMIN.tabelas;
+  document.getElementById('bodyOps').innerHTML = (ops || []).map(o => `
+    <tr>
+      <td><strong>${o.nome}</strong></td>
+      <td><span style="display:inline-block;width:18px;height:18px;border-radius:50%;background:${o.cor_primaria};"></span></td>
+      <td><span class="status-dot ${o.ativo ? 'dot-green' : 'dot-red'}"></span>${o.ativo ? 'Ativa' : 'Inativa'}</td>
+      <td>
+        <button class="btn btn-sm ${o.ativo ? 'btn-danger' : 'btn-success'}" onclick="toggleOp('${o.id}',${o.ativo})">
+          ${o.ativo ? 'Desativar' : 'Ativar'}
+        </button>
+      </td>
+    </tr>`).join('');
+
+  const getOpNome = (id) => (ops || []).find(o => o.id === id)?.nome || '—';
+  document.getElementById('bodyTipos').innerHTML = (tipos || []).map(t => `
+    <tr>
+      <td>${getOpNome(t.operadora_id)}</td>
+      <td><strong>${t.nome}</strong></td>
+      <td><span class="status-dot ${t.ativo ? 'dot-green' : 'dot-red'}"></span>${t.ativo ? 'Ativo' : 'Off'}</td>
+      <td>
+        <button class="btn btn-sm ${t.ativo ? 'btn-danger' : 'btn-success'}" onclick="toggleTipo('${t.id}',${t.ativo})">
+          ${t.ativo ? 'Desativar' : 'Ativar'}
+        </button>
+      </td>
+    </tr>`).join('');
+
+  // Preencher select de novoTipoOp
+  const sel = document.getElementById('novoTipoOp');
+  if (sel) sel.innerHTML = (ops || []).map(o => `<option value="${o.id}">${o.nome}</option>`).join('');
+}
+
+async function toggleOp(id, ativo) {
+  await db.from('operadoras').update({ ativo: !ativo }).eq('id', id);
+  await carregarOperadasAdmin();
+  showToast('✅ Atualizado.', 'success');
+}
+async function toggleTipo(id, ativo) {
+  await db.from('tipos_contrato').update({ ativo: !ativo }).eq('id', id);
+  await carregarOperadasAdmin();
+}
+async function adicionarTipo() {
+  const opId = document.getElementById('novoTipoOp').value;
+  const nome = document.getElementById('novoTipoNome').value.trim();
+  if (!opId || !nome) { showToast('⚠️ Preencha operadora e nome.', 'error'); return; }
+  await db.from('tipos_contrato').insert({ operadora_id: opId, nome, ativo: true });
+  document.getElementById('novoTipoNome').value = '';
+  showToast('✅ Tipo adicionado!', 'success');
+  await carregarOperadasAdmin();
+}
+function abrirModalOp() { showToast('💡 Para adicionar operadora, use o Supabase Dashboard por enquanto.', 'info'); }
+
+// ─────────────────────────────────────────────────
+// REDE
+// ─────────────────────────────────────────────────
+async function carregarRedeAdmin() {
+  const { data } = await db.from('rede_atendimento').select('*').order('tipo').order('ordem');
+  ADMIN.rede = data || [];
+  const tipos = { hospital:'🏥 Hospital', hapClinica:'🩺 HapClínica', prontoAtendimento:'🚑 PA', laboratorio:'🧪 Lab' };
+  document.getElementById('bodyRede').innerHTML = (data || []).map(r => `
+    <tr>
+      <td>${ADMIN.tabelas?.ops?.find(o => o.id === r.operadora_id)?.nome || '—'}</td>
+      <td>${tipos[r.tipo] || r.tipo}</td>
+      <td><strong>${r.nome}</strong></td>
+      <td>${r.cidade}/${r.estado}</td>
+      <td style="font-size:0.78rem;color:var(--ink4);">${r.endereco || '—'}</td>
+      <td style="font-size:0.82rem;">${r.telefone || '—'}</td>
+      <td><span class="status-dot ${r.ativo ? 'dot-green' : 'dot-red'}"></span>${r.ativo ? 'Ativa' : 'Off'}</td>
+      <td>
+        <button class="btn btn-secondary btn-sm" onclick="editarRede('${r.id}')">✏️</button>
+        <button class="btn btn-sm ${r.ativo ? 'btn-danger' : 'btn-success'}" onclick="toggleRede('${r.id}',${r.ativo})">
+          ${r.ativo ? 'Off' : 'On'}
+        </button>
+      </td>
+    </tr>`).join('');
+}
+
+function abrirModalRede(dados = null) {
+  document.getElementById('editRedeId').value    = dados?.id || '';
+  document.getElementById('mrNome').value        = dados?.nome || '';
+  document.getElementById('mrCidade').value      = dados?.cidade || 'Manaus';
+  document.getElementById('mrEstado').value      = dados?.estado || 'AM';
+  document.getElementById('mrEndereco').value    = dados?.endereco || '';
+  document.getElementById('mrTelefone').value    = dados?.telefone || '';
+  document.getElementById('mrOrdem').value       = dados?.ordem || 0;
+  if (dados?.tipo) document.getElementById('mrTipo').value = dados.tipo;
+
+  // preencher operadoras
+  document.getElementById('mrOperadora').innerHTML = (ADMIN.tabelas?.ops || []).map(o =>
+    `<option value="${o.id}" ${dados?.operadora_id === o.id ? 'selected' : ''}>${o.nome}</option>`).join('');
+
+  document.getElementById('modalRede').classList.add('open');
+}
+
+function editarRede(id) {
+  const r = ADMIN.rede.find(r => r.id === id);
+  if (r) abrirModalRede(r);
+}
+
+async function salvarRede() {
+  const id = document.getElementById('editRedeId').value;
+  const payload = {
+    operadora_id: document.getElementById('mrOperadora').value,
+    tipo:         document.getElementById('mrTipo').value,
+    nome:         document.getElementById('mrNome').value.trim(),
+    cidade:       document.getElementById('mrCidade').value.trim(),
+    estado:       document.getElementById('mrEstado').value.trim().toUpperCase(),
+    endereco:     document.getElementById('mrEndereco').value.trim(),
+    telefone:     document.getElementById('mrTelefone').value.trim(),
+    ordem:        parseInt(document.getElementById('mrOrdem').value) || 0,
+    ativo: true
+  };
+  if (!payload.nome) { showToast('⚠️ Informe o nome da unidade.', 'error'); return; }
+
+  let error;
+  if (id) {
+    ({ error } = await db.from('rede_atendimento').update(payload).eq('id', id));
+  } else {
+    ({ error } = await db.from('rede_atendimento').insert(payload));
+  }
+  if (error) { showToast('❌ Erro ao salvar.', 'error'); return; }
+  fecharModal('modalRede');
+  showToast('✅ Unidade salva!', 'success');
+  await carregarRedeAdmin();
+}
+
+async function toggleRede(id, ativo) {
+  await db.from('rede_atendimento').update({ ativo: !ativo }).eq('id', id);
+  await carregarRedeAdmin();
+}
+
+// ─────────────────────────────────────────────────
+// UTILS
+// ─────────────────────────────────────────────────
+function fecharModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CotaçãoPRO — Entrar</title>
+<link rel="stylesheet" href="css/design.css">
+<style>
+/* Login-specific */
+body { background: var(--navy); display: flex; align-items: stretch; min-height: 100vh; overflow: hidden; }
+
+.login-page { display: flex; width: 100%; min-height: 100vh; }
+
+/* Left panel */
+.lp-left {
+  flex: 1;
+  background: linear-gradient(160deg, #00142e 0%, #002458 40%, #003d7a 80%, #004e9a 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 60px 64px;
+  position: relative;
+  overflow: hidden;
+}
+.lp-left::before {
+  content: '';
+  position: absolute;
+  width: 560px; height: 560px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(0,119,204,0.28) 0%, transparent 65%);
+  top: -160px; left: -120px;
+  animation: pulse 10s ease-in-out infinite alternate;
+}
+.lp-left::after {
+  content: '';
+  position: absolute;
+  width: 420px; height: 420px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(124,58,237,0.15) 0%, transparent 65%);
+  bottom: -100px; right: -80px;
+  animation: pulse 14s ease-in-out infinite alternate-reverse;
+}
+@keyframes pulse { to { transform: scale(1.12) translate(20px, 15px); } }
+
+/* Grid pattern overlay */
+.lp-left .grid-bg {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+}
+
+.lp-brand {
+  display: flex; align-items: center; gap: 12px;
+  position: relative; z-index: 1;
+  margin-bottom: 56px;
+}
+.lp-brand-icon {
+  width: 44px; height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--blue2), var(--blue3));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  box-shadow: 0 6px 20px rgba(0,84,166,0.5);
+}
+.lp-brand-name {
+  font-size: 1.3rem; font-weight: 800; color: white; letter-spacing: -0.3px;
+}
+.lp-brand-tag { font-size: 0.65rem; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 1px; margin-top: 1px; }
+
+.lp-headline {
+  font-size: 2.6rem; font-weight: 900;
+  color: white; line-height: 1.15;
+  letter-spacing: -0.8px;
+  margin-bottom: 18px;
+  position: relative; z-index: 1;
+}
+.lp-headline em {
+  font-style: normal;
+  background: linear-gradient(90deg, #60a5fa, #93c5fd);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.lp-sub {
+  font-size: 1rem; color: rgba(255,255,255,0.5);
+  line-height: 1.7; max-width: 400px;
+  position: relative; z-index: 1; margin-bottom: 44px;
+}
+.lp-features {
+  display: flex; flex-direction: column; gap: 14px;
+  position: relative; z-index: 1;
+}
+.lp-feat {
+  display: flex; align-items: center; gap: 12px;
+  font-size: 0.88rem; color: rgba(255,255,255,0.65);
+}
+.feat-check {
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: rgba(0,99,197,0.4);
+  border: 1px solid rgba(0,99,197,0.6);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px;
+  color: #60a5fa;
+  flex-shrink: 0;
+}
+
+/* Right panel */
+.lp-right {
+  width: 480px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 48px;
+  background: rgba(255,255,255,0.03);
+  backdrop-filter: blur(20px);
+  border-left: 1px solid rgba(255,255,255,0.07);
+}
+
+.login-box { width: 100%; max-width: 360px; }
+.login-box h2 {
+  font-size: 1.5rem; font-weight: 800; color: white;
+  margin-bottom: 5px; letter-spacing: -0.3px;
+}
+.login-box .subtitle { font-size: 0.88rem; color: rgba(255,255,255,0.45); margin-bottom: 32px; }
+
+/* Tabs login/cadastro */
+.auth-tabs {
+  display: flex;
+  background: rgba(255,255,255,0.06);
+  border-radius: var(--r-pill);
+  padding: 3px;
+  margin-bottom: 28px;
+}
+.auth-tab {
+  flex: 1; padding: 8px; border-radius: var(--r-pill);
+  border: none; cursor: pointer;
+  font-family: var(--font); font-size: 0.82rem; font-weight: 600;
+  color: rgba(255,255,255,0.45); background: transparent;
+  transition: all 0.18s;
+}
+.auth-tab.active {
+  background: rgba(255,255,255,0.12);
+  color: white;
+}
+
+/* Input dark */
+.inp-dark {
+  width: 100%;
+  padding: 12px 14px;
+  background: rgba(255,255,255,0.07);
+  border: 1.5px solid rgba(255,255,255,0.1);
+  border-radius: var(--r-sm);
+  color: white;
+  font-family: var(--font);
+  font-size: 0.9rem;
+  outline: none;
+  transition: border 0.18s, background 0.18s;
+  margin-bottom: 10px;
+}
+.inp-dark::placeholder { color: rgba(255,255,255,0.25); }
+.inp-dark:focus {
+  border-color: rgba(0,99,197,0.7);
+  background: rgba(0,99,197,0.08);
+}
+.inp-label {
+  display: block;
+  font-size: 0.72rem; font-weight: 700;
+  color: rgba(255,255,255,0.45);
+  text-transform: uppercase; letter-spacing: 0.6px;
+  margin-bottom: 5px;
+}
+
+.btn-login-main {
+  width: 100%; padding: 13px;
+  background: linear-gradient(135deg, var(--blue2), var(--blue3));
+  border: none; border-radius: var(--r-pill);
+  color: white;
+  font-family: var(--font); font-size: 0.92rem; font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 6px 24px rgba(0,84,166,0.45);
+  margin-top: 6px;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.btn-login-main:hover { transform: translateY(-2px); box-shadow: 0 10px 32px rgba(0,84,166,0.55); }
+.btn-login-main:disabled { opacity: 0.6; transform: none; }
+
+.forgot-link {
+  text-align: center; margin-top: 14px;
+  font-size: 0.78rem; color: rgba(255,255,255,0.35);
+  cursor: pointer; transition: color 0.15s;
+}
+.forgot-link:hover { color: rgba(255,255,255,0.65); }
+.forgot-link span { text-decoration: underline; }
+
+.login-divider {
+  display: flex; align-items: center; gap: 10px;
+  margin: 16px 0;
+}
+.login-divider::before, .login-divider::after {
+  content: ''; flex: 1; height: 1px; background: rgba(255,255,255,0.08);
+}
+.login-divider span { font-size: 0.72rem; color: rgba(255,255,255,0.25); }
+
+.pricing-cta {
+  text-align: center; margin-top: 20px;
+  font-size: 0.78rem; color: rgba(255,255,255,0.3);
+}
+.pricing-cta a {
+  color: #60a5fa; text-decoration: none; font-weight: 600;
+}
+.pricing-cta a:hover { text-decoration: underline; }
+
+.error-msg {
+  background: rgba(220,38,38,0.15);
+  border: 1px solid rgba(220,38,38,0.3);
+  border-radius: var(--r-sm);
+  padding: 10px 12px;
+  font-size: 0.82rem;
+  color: #fca5a5;
+  margin-bottom: 12px;
+  display: none;
+}
+.error-msg.show { display: block; }
+
+@media (max-width: 900px) {
+  .login-page { flex-direction: column; }
+  .lp-left { padding: 40px 28px; min-height: auto; }
+  .lp-right { width: 100%; padding: 32px 24px; border-left: none; border-top: 1px solid rgba(255,255,255,0.07); }
+  .lp-headline { font-size: 1.9rem; }
+}
+</style>
+</head>
+<body>
+<div class="login-page">
+
+  <!-- LEFT: hero -->
+  <div class="lp-left">
+    <div class="grid-bg"></div>
+    <div class="lp-brand">
+      <div class="lp-brand-icon">💊</div>
+      <div>
+        <div class="lp-brand-name">CotaçãoPRO</div>
+        <div class="lp-brand-tag">Planos de Saúde</div>
+      </div>
+    </div>
+
+    <h1 class="lp-headline">
+      Cotações<br>
+      <em>profissionais</em><br>
+      em segundos.
+    </h1>
+    <p class="lp-sub">
+      A plataforma que corretores de plano de saúde usam para fechar mais propostas com menos esforço.
+    </p>
+
+    <div class="lp-features">
+      <div class="lp-feat"><div class="feat-check">✓</div> PDF profissional pronto para enviar</div>
+      <div class="lp-feat"><div class="feat-check">✓</div> Múltiplas operadoras e planos</div>
+      <div class="lp-feat"><div class="feat-check">✓</div> Rede de atendimento no PDF</div>
+      <div class="lp-feat"><div class="feat-check">✓</div> Envio direto pelo WhatsApp</div>
+      <div class="lp-feat"><div class="feat-check">✓</div> Histórico completo de cotações</div>
+    </div>
+  </div>
+
+  <!-- RIGHT: form -->
+  <div class="lp-right">
+    <div class="login-box">
+      <h2>Bem-vindo</h2>
+      <p class="subtitle">Entre na sua conta ou crie uma nova.</p>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" onclick="setTab('login')">Entrar</button>
+        <button class="auth-tab" onclick="setTab('cadastro')">Criar conta</button>
+      </div>
+
+      <div id="errorMsg" class="error-msg"></div>
+
+      <!-- LOGIN -->
+      <div id="formLogin">
+        <label class="inp-label">E-mail</label>
+        <input type="email" class="inp-dark" id="loginEmail" placeholder="seu@email.com" autocomplete="email">
+        <label class="inp-label">Senha</label>
+        <input type="password" class="inp-dark" id="loginSenha" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')fazerLogin()">
+
+        <button class="btn-login-main" id="btnLogin" onclick="fazerLogin()">
+          Entrar na conta →
+        </button>
+        <div class="forgot-link" onclick="resetSenha()">
+          <span>Esqueci minha senha</span>
+        </div>
+      </div>
+
+      <!-- CADASTRO -->
+      <div id="formCadastro" style="display:none;">
+        <label class="inp-label">Nome completo</label>
+        <input type="text" class="inp-dark" id="cadNome" placeholder="João Silva">
+        <label class="inp-label">E-mail</label>
+        <input type="email" class="inp-dark" id="cadEmail" placeholder="seu@email.com">
+        <label class="inp-label">Senha (mín. 6 caracteres)</label>
+        <input type="password" class="inp-dark" id="cadSenha" placeholder="Crie uma senha segura" onkeydown="if(event.key==='Enter')fazerCadastro()">
+
+        <button class="btn-login-main" id="btnCad" onclick="fazerCadastro()">
+          Criar minha conta →
+        </button>
+      </div>
+
+      <div class="login-divider"><span>ou</span></div>
+      <div class="pricing-cta">
+        Ainda não assinou? <a href="pricing.html">Ver planos →</a>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Supabase CDN -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="js/supabase.js"></script>
+<script src="js/auth.js"></script>
+<script>
+// Se já logado, redireciona
+(async () => {
+  const { data: { session } } = await db.auth.getSession();
+  if (session) {
+    const token = localStorage.getItem('cp_session_token');
+    if (token) {
+      const { data } = await db.from('profiles').select('plano,ultima_sessao').eq('id', session.user.id).single();
+      if (data?.ultima_sessao === token) {
+        window.location.href = data.plano === 'master' ? 'admin.html' : 'app.html';
+      }
+    }
+  }
+})();
+
+let tabAtual = 'login';
+function setTab(tab) {
+  tabAtual = tab;
+  document.getElementById('formLogin').style.display   = tab === 'login'   ? '' : 'none';
+  document.getElementById('formCadastro').style.display = tab === 'cadastro' ? '' : 'none';
+  document.querySelectorAll('.auth-tab').forEach((t, i) => {
+    t.classList.toggle('active', (i === 0 && tab === 'login') || (i === 1 && tab === 'cadastro'));
+  });
+  document.getElementById('errorMsg').classList.remove('show');
+}
+
+function mostrarErro(msg) {
+  const el = document.getElementById('errorMsg');
+  el.textContent = msg; el.classList.add('show');
+}
+
+async function fazerLogin() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const senha  = document.getElementById('loginSenha').value;
+  if (!email || !senha) { mostrarErro('Preencha e-mail e senha.'); return; }
+
+  const btn = document.getElementById('btnLogin');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Entrando...';
+
+  try {
+    const user = await Auth.login(email, senha);
+    const { data: perfil } = await db.from('profiles').select('plano').eq('id', user.id).single();
+    window.location.href = perfil?.plano === 'master' ? 'admin.html' : 'app.html';
+  } catch(e) {
+    const msgs = {
+      'Invalid login credentials': 'E-mail ou senha incorretos.',
+      'Email not confirmed': 'Confirme seu e-mail antes de entrar.',
+    };
+    mostrarErro(msgs[e.message] || 'Erro ao entrar. Tente novamente.');
+    btn.disabled = false;
+    btn.innerHTML = 'Entrar na conta →';
+  }
+}
+
+async function fazerCadastro() {
+  const nome  = document.getElementById('cadNome').value.trim();
+  const email = document.getElementById('cadEmail').value.trim();
+  const senha = document.getElementById('cadSenha').value;
+
+  if (!nome || !email || !senha) { mostrarErro('Preencha todos os campos.'); return; }
+  if (senha.length < 6) { mostrarErro('A senha deve ter no mínimo 6 caracteres.'); return; }
+
+  const btn = document.getElementById('btnCad');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Criando conta...';
+
+  try {
+    await Auth.registrar(email, senha, nome);
+    showToast('✅ Conta criada! Verifique seu e-mail para confirmar.', 'success');
+    setTab('login');
+    document.getElementById('loginEmail').value = email;
+  } catch(e) {
+    const msgs = {
+      'User already registered': 'Este e-mail já está cadastrado.',
+    };
+    mostrarErro(msgs[e.message] || e.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = 'Criar minha conta →';
+  }
+}
+
+async function resetSenha() {
+  const email = document.getElementById('loginEmail').value.trim();
+  if (!email) { mostrarErro('Digite seu e-mail acima para recuperar a senha.'); return; }
+  try {
+    await Auth.resetSenha(email);
+    showToast('📧 E-mail de recuperação enviado!', 'info');
+  } catch(e) {
+    mostrarErro('Erro ao enviar e-mail de recuperação.');
+  }
+}
+</script>
+</body>
+</html>

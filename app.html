@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CotaçãoPRO</title>
+<link rel="stylesheet" href="css/design.css">
+</head>
+<body>
+
+<div class="app-layout">
+
+  <!-- ══ SIDEBAR ══ -->
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">💊</div>
+      <div>
+        <div class="brand-name">CotaçãoPRO</div>
+        <div class="brand-tag">Planos de Saúde</div>
+      </div>
+    </div>
+
+    <div class="sidebar-nav">
+      <div class="nav-section">Menu</div>
+      <div class="nav-item active" onclick="navTo('dashboard')" id="nav-dashboard">
+        <span class="nav-icon">🏠</span> Dashboard
+      </div>
+      <div class="nav-item" onclick="navTo('cotacao')" id="nav-cotacao">
+        <span class="nav-icon">📋</span> Nova Cotação
+      </div>
+      <div class="nav-item" onclick="navTo('historico')" id="nav-historico">
+        <span class="nav-icon">🕐</span> Histórico
+        <span class="nav-badge" id="histBadge">0</span>
+      </div>
+
+      <div class="nav-section" style="margin-top:8px;">Conta</div>
+      <div class="nav-item" onclick="navTo('perfil')" id="nav-perfil">
+        <span class="nav-icon">👤</span> Meu Perfil
+      </div>
+      <div class="nav-item" onclick="window.location.href='pricing.html'" id="nav-upgrade">
+        <span class="nav-icon">⭐</span> Planos
+        <span class="nav-badge pro">PRO</span>
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="limit-wrap" id="limitWrap">
+        <div class="limit-label">
+          <span>Cotações este mês</span>
+          <span id="limitText">0 / 5</span>
+        </div>
+        <div class="limit-bar"><div class="limit-fill" id="limitFill" style="width:0%"></div></div>
+      </div>
+      <div class="user-pill dropdown" onclick="toggleUserMenu()">
+        <div class="avatar" id="userAvatar">?</div>
+        <div>
+          <div class="user-name" id="userNome">Carregando...</div>
+          <div class="user-sub" id="userPlano">—</div>
+        </div>
+        <span class="user-dots">⋯</span>
+      </div>
+      <div class="dropdown-menu" id="userMenu">
+        <div class="dd-item" onclick="navTo('perfil')">👤 Meu Perfil</div>
+        <div class="dd-item" onclick="window.location.href='pricing.html'">⭐ Upgrade</div>
+        <div class="dd-divider"></div>
+        <div class="dd-item danger" onclick="Auth.logout()">🚪 Sair</div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ══ MAIN ══ -->
+  <div class="main">
+
+    <!-- Topbar -->
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="btn btn-secondary btn-icon" id="menuBtn" onclick="toggleSidebar()" style="display:none;">☰</button>
+        <span class="page-title" id="pageTitle">Dashboard</span>
+      </div>
+      <div class="topbar-right">
+        <button class="btn btn-primary btn-lg" onclick="navTo('cotacao')">
+          + Nova Cotação
+        </button>
+      </div>
+    </div>
+
+    <!-- ── DASHBOARD ── -->
+    <div id="pageDashboard" class="page-body fade-in">
+      <div class="stat-grid" style="margin-bottom:20px;">
+        <div class="stat-card blue">
+          <span class="stat-icon">📋</span>
+          <div class="stat-label">Cotações</div>
+          <div class="stat-value" id="stTotal">0</div>
+          <div class="stat-sub">este mês</div>
+        </div>
+        <div class="stat-card green">
+          <span class="stat-icon">💬</span>
+          <div class="stat-label">Enviadas</div>
+          <div class="stat-value" id="stEnviadas">0</div>
+          <div class="stat-sub">via WhatsApp</div>
+        </div>
+        <div class="stat-card amber">
+          <span class="stat-icon">👥</span>
+          <div class="stat-label">Vidas cotadas</div>
+          <div class="stat-value" id="stVidas">0</div>
+          <div class="stat-sub">total</div>
+        </div>
+        <div class="stat-card purple">
+          <span class="stat-icon">💰</span>
+          <div class="stat-label">Ticket médio</div>
+          <div class="stat-value" id="stMedia" style="font-size:1.2rem;">—</div>
+          <div class="stat-sub">por cotação</div>
+        </div>
+      </div>
+
+      <div class="g2">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">
+              <span class="card-title-icon">📋</span>
+              Últimas Cotações
+            </span>
+            <button class="btn btn-ghost btn-sm" onclick="navTo('historico')">Ver todas →</button>
+          </div>
+          <div class="card-body" id="dashHistorico" style="padding:10px 12px;min-height:140px;">
+            <div class="result-placeholder"><div class="result-placeholder-icon">📭</div><p style="font-size:0.82rem;">Nenhuma cotação ainda.</p></div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div class="upgrade-banner" id="dashBanner">
+            <div class="upgrade-text">
+              <h3>⭐ Plano PRO — R$29/mês</h3>
+              <p>Cotações ilimitadas, PDF com sua marca, comparativo de planos e muito mais.</p>
+            </div>
+            <button class="btn-upgrade" onclick="window.location.href='pricing.html'">Ver Planos</button>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><span class="card-title"><span class="card-title-icon">⚡</span>Ações Rápidas</span></div>
+            <div class="card-body" style="display:flex;flex-direction:column;gap:8px;">
+              <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="navTo('cotacao')">📋 Nova Cotação</button>
+              <button class="btn btn-secondary" style="width:100%;justify-content:center;" onclick="navTo('historico')">🕐 Ver Histórico</button>
+              <button class="btn btn-secondary" style="width:100%;justify-content:center;" onclick="window.location.href='pricing.html'">⭐ Ver Planos</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── COTAÇÃO ── -->
+    <div id="pageCotacao" class="page-body fade-in" style="display:none;">
+      <div class="g2" style="align-items:start;">
+
+        <!-- Formulário -->
+        <div style="display:flex;flex-direction:column;gap:16px;">
+
+          <div class="card">
+            <div class="card-header"><span class="card-title"><span class="card-title-icon">👤</span>Dados do Corretor</span></div>
+            <div class="card-body g2" style="gap:12px;">
+              <div class="field">
+                <label class="label">Nome do Corretor</label>
+                <input type="text" class="input" id="fNomeCorretor" placeholder="João Silva">
+              </div>
+              <div class="field">
+                <label class="label">Telefone</label>
+                <input type="text" class="input" id="fTelCorretor" placeholder="(92) 99999-9999">
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><span class="card-title"><span class="card-title-icon">🏥</span>Configurar Plano</span></div>
+            <div class="card-body" style="display:flex;flex-direction:column;gap:16px;">
+
+              <div class="field">
+                <label class="label">Operadora</label>
+                <select class="input" id="fOperadora" onchange="onOperadoraChange()"></select>
+              </div>
+
+              <div class="field">
+                <label class="label">Tipo de Contrato</label>
+                <div class="rpill-group" id="fTiposGroup"></div>
+              </div>
+
+              <div class="field">
+                <label class="label">Plano</label>
+                <select class="input" id="fPlano"></select>
+              </div>
+
+              <div class="field">
+                <label class="label">Coparticipação</label>
+                <div class="cpill-group">
+                  <div class="cpill"><input type="checkbox" id="cParcial" value="PARCIAL" checked><label for="cParcial">Com Coparticipação (Parcial)</label></div>
+                  <div class="cpill"><input type="checkbox" id="cTotal"   value="TOTAL"><label for="cTotal">Sem Coparticipação (Total)</label></div>
+                </div>
+                <div class="input-hint">Selecione uma ou ambas para comparar no mesmo PDF.</div>
+              </div>
+
+              <div class="field">
+                <label class="label">Idades dos Beneficiários</label>
+                <input type="text" class="input" id="fIdades" placeholder="Ex: 35, 32, 8, 6 — separados por vírgula ou espaço">
+                <div class="input-hint">Até 30 beneficiários por cotação.</div>
+              </div>
+
+              <div class="field">
+                <label class="label">Coberturas</label>
+                <div class="cpill-group">
+                  <div class="cpill"><input type="checkbox" id="cAmb"><label for="cAmb">🏥 Ambulatorial</label></div>
+                  <div class="cpill"><input type="checkbox" id="cEnf" checked><label for="cEnf">🛏 Enfermaria</label></div>
+                  <div class="cpill"><input type="checkbox" id="cApt" checked><label for="cApt">🌟 Apartamento</label></div>
+                </div>
+              </div>
+
+              <div class="field">
+                <label class="label">Incluir Rede de Atendimento no PDF</label>
+                <div class="cpill-group">
+                  <div class="cpill"><input type="checkbox" id="cRede" checked><label for="cRede">🗺 Sim, incluir rede Manaus/AM</label></div>
+                </div>
+              </div>
+
+              <div class="field">
+                <label class="label">Nome do Cliente (opcional)</label>
+                <input type="text" class="input" id="fCliente" placeholder="Empresa ou pessoa física">
+              </div>
+
+              <button class="btn btn-primary btn-lg" style="width:100%;justify-content:center;" id="btnGerar" onclick="gerarCotacao()">
+                Gerar Cotação →
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Resultado -->
+        <div>
+          <div class="card" style="position:sticky;top:76px;">
+            <div class="card-header">
+              <span class="card-title"><span class="card-title-icon">📊</span>Resultado</span>
+              <div style="display:flex;gap:7px;" id="resultActions" style="display:none!important;">
+                <button class="btn btn-success btn-sm" onclick="abrirPDF()" id="btnPDF" style="display:none;">📄 PDF</button>
+                <button class="btn btn-secondary btn-sm" onclick="enviarWA()" id="btnWA" style="display:none;">💬 WhatsApp</button>
+              </div>
+            </div>
+            <div id="resultContainer">
+              <div class="result-placeholder">
+                <div class="result-placeholder-icon">📋</div>
+                <p>Configure o plano ao lado<br>e clique em <strong>Gerar Cotação</strong></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── HISTÓRICO ── -->
+    <div id="pageHistorico" class="page-body fade-in" style="display:none;">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title"><span class="card-title-icon">🕐</span>Histórico de Cotações</span>
+          <span class="tag tag-blue" id="histCount">0 cotações</span>
+        </div>
+        <div class="card-body" id="historicoLista" style="min-height:200px;padding:10px 12px;">
+          <div class="result-placeholder"><div class="result-placeholder-icon">📭</div><p>Nenhuma cotação ainda.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PERFIL ── -->
+    <div id="pagePerfil" class="page-body fade-in" style="display:none;">
+      <div class="g2" style="align-items:start;">
+        <div class="card">
+          <div class="card-header"><span class="card-title"><span class="card-title-icon">👤</span>Meu Perfil</span></div>
+          <div class="card-body" style="display:flex;flex-direction:column;gap:14px;">
+            <div class="field"><label class="label">Nome</label><input type="text" class="input" id="pNome" placeholder="Seu nome completo"></div>
+            <div class="field"><label class="label">Telefone / WhatsApp</label><input type="text" class="input" id="pTel" placeholder="(xx) xxxxx-xxxx"></div>
+            <div class="field"><label class="label">SUSEP (aparece no PDF)</label><input type="text" class="input" id="pSusep" placeholder="Número SUSEP"></div>
+            <div class="field"><label class="label">E-mail</label><input type="email" class="input" id="pEmail" placeholder="seu@email.com" readonly style="opacity:0.6;"></div>
+            <button class="btn btn-primary" style="width:fit-content;" onclick="salvarPerfil()">Salvar alterações</button>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div class="card">
+            <div class="card-header"><span class="card-title"><span class="card-title-icon">⭐</span>Seu Plano</span></div>
+            <div class="card-body">
+              <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px;">
+                <div style="width:44px;height:44px;border-radius:var(--r);background:var(--blue-soft);display:flex;align-items:center;justify-content:center;font-size:22px;">🎯</div>
+                <div>
+                  <div style="font-weight:800;font-size:1rem;color:var(--ink);" id="pPlanoNome">—</div>
+                  <div style="font-size:0.8rem;color:var(--ink4);" id="pPlanoDesc">—</div>
+                </div>
+              </div>
+              <button class="btn-upgrade" style="width:100%;justify-content:center;text-align:center;" onclick="window.location.href='pricing.html'">
+                ⭐ Ver Planos e Fazer Upgrade
+              </button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><span class="card-title"><span class="card-title-icon">📊</span>Estatísticas</span></div>
+            <div class="card-body" style="display:flex;flex-direction:column;gap:12px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:0.85rem;color:var(--ink3);">Cotações geradas</span>
+                <span class="tag tag-blue" id="pStatCot">0</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:0.85rem;color:var(--ink3);">Enviadas por WhatsApp</span>
+                <span class="tag tag-green" id="pStatWa">0</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:0.85rem;color:var(--ink3);">Total de vidas cotadas</span>
+                <span class="tag tag-amber" id="pStatVidas">0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /app-layout -->
+
+<!-- PDF Modal -->
+<div id="pdfModal">
+  <div id="pdfModalContent">
+    <div class="modal-top">
+      <span class="modal-title">📄 Pré-visualização — Cotação</span>
+      <div class="modal-actions">
+        <button class="btn btn-success btn-sm" onclick="enviarWAModal()">💬 WhatsApp</button>
+        <button class="btn btn-primary btn-sm" onclick="PDF.imprimir()">🖨 Salvar PDF</button>
+        <button class="btn btn-secondary btn-sm" onclick="PDF.fechar()">✕</button>
+      </div>
+    </div>
+    <div id="printArea"></div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Supabase + libs -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="js/supabase.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/cotacao.js"></script>
+<script src="js/pdf.js"></script>
+<script>
+// ─────────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────────
+let APP = {
+  user: null,
+  perfil: null,
+  tabelas: null,
+  tipoSelecionado: null,  // objeto tipo
+  ultimaCotacao: null,    // { meta, resultado }
+  ultimaRede: null
+};
+
+// ─────────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────────
+(async () => {
+  const result = await requireAuth(false);
+  if (!result) return;
+
+  APP.user   = result.user;
+  APP.perfil = result.perfil;
+
+  atualizarUI();
+  await carregarTabelasUI();
+  await renderDashboard();
+})();
+
+// ─────────────────────────────────────────────────
+// UI
+// ─────────────────────────────────────────────────
+function atualizarUI() {
+  const p = APP.perfil;
+  if (!p) return;
+  const isPro = ['pro','corretora','master'].includes(p.plano);
+
+  document.getElementById('userNome').textContent   = p.nome || APP.user.email;
+  document.getElementById('userAvatar').textContent = (p.nome || 'U')[0].toUpperCase();
+  document.getElementById('userPlano').textContent  = isPro ? '⭐ Plano PRO' : 'Plano Grátis';
+
+  // Limite
+  const usado  = p.cotacoes_mes || 0;
+  const limite = isPro ? '∞' : '5';
+  const pct    = isPro ? 0 : Math.min(100, (usado / 5) * 100);
+  document.getElementById('limitText').textContent = isPro ? `${usado} / ∞` : `${usado} / 5`;
+  document.getElementById('limitFill').style.width = pct + '%';
+  document.getElementById('histBadge').textContent = p.cotacoes_mes || 0;
+
+  // Upgrade banner
+  document.getElementById('dashBanner').style.display = isPro ? 'none' : '';
+
+  // Preencher campos de corretor com perfil salvo
+  if (p.nome)     document.getElementById('fNomeCorretor').value = p.nome;
+  if (p.telefone) document.getElementById('fTelCorretor').value  = p.telefone;
+}
+
+// ─────────────────────────────────────────────────
+// NAVEGAÇÃO
+// ─────────────────────────────────────────────────
+const PAGES = { dashboard:'Dashboard', cotacao:'Nova Cotação', historico:'Histórico', perfil:'Meu Perfil' };
+
+function navTo(page) {
+  Object.keys(PAGES).forEach(p => {
+    const el = document.getElementById('page' + p.charAt(0).toUpperCase() + p.slice(1));
+    if (el) el.style.display = p === page ? '' : 'none';
+    const nav = document.getElementById('nav-' + p);
+    if (nav) nav.classList.toggle('active', p === page);
+  });
+  document.getElementById('pageTitle').textContent = PAGES[page] || page;
+  if (page === 'historico') renderHistorico();
+  if (page === 'perfil')    carregarPerfil();
+  if (page === 'dashboard') renderDashboard();
+  // fechar sidebar mobile
+  document.getElementById('sidebar').classList.remove('open');
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+function toggleUserMenu() {
+  document.getElementById('userMenu').classList.toggle('open');
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('.sidebar-footer')) document.getElementById('userMenu').classList.remove('open');
+});
+
+// Botão menu mobile
+window.addEventListener('resize', () => {
+  document.getElementById('menuBtn').style.display = window.innerWidth < 960 ? '' : 'none';
+});
+document.getElementById('menuBtn').style.display = window.innerWidth < 960 ? '' : 'none';
+
+// ─────────────────────────────────────────────────
+// DASHBOARD
+// ─────────────────────────────────────────────────
+async function renderDashboard() {
+  const hist = await Cotacao.getHistorico(APP.user.id, 100);
+  const waCount = hist.filter(h => h.enviado_wa).length;
+  const vidas   = hist.reduce((s, h) => s + (h.vidas || 0), 0);
+  const valores = hist.map(h => (h.total_enf || 0) + (h.total_apt || 0) + (h.total_amb || 0)).filter(v => v > 0);
+  const media   = valores.length ? valores.reduce((a, b) => a + b, 0) / valores.length : 0;
+
+  document.getElementById('stTotal').textContent    = hist.length;
+  document.getElementById('stEnviadas').textContent = waCount;
+  document.getElementById('stVidas').textContent    = vidas;
+  document.getElementById('stMedia').textContent    = media > 0 ? fmt(media) : '—';
+  document.getElementById('histBadge').textContent  = hist.length;
+
+  const dashDiv = document.getElementById('dashHistorico');
+  if (!hist.length) {
+    dashDiv.innerHTML = '<div class="result-placeholder"><div class="result-placeholder-icon">📭</div><p style="font-size:0.82rem;">Nenhuma cotação ainda.</p></div>';
+    return;
+  }
+  dashDiv.innerHTML = hist.slice(0, 5).map(h => histItemHTML(h)).join('');
+}
+
+// ─────────────────────────────────────────────────
+// HISTÓRICO
+// ─────────────────────────────────────────────────
+async function renderHistorico() {
+  const hist = await Cotacao.getHistorico(APP.user.id);
+  document.getElementById('histCount').textContent = `${hist.length} cotações`;
+  const lista = document.getElementById('historicoLista');
+  if (!hist.length) {
+    lista.innerHTML = '<div class="result-placeholder"><div class="result-placeholder-icon">📭</div><p>Nenhuma cotação no histórico.</p></div>';
+    return;
+  }
+  lista.innerHTML = hist.map(h => histItemHTML(h)).join('');
+}
+
+function histItemHTML(h) {
+  const total = (h.total_enf || 0) + (h.total_apt || 0) + (h.total_amb || 0);
+  return `
+    <div class="hist-item" onclick="reabrirCotacao('${h.id}')">
+      <div class="hist-avatar">📋</div>
+      <div class="hist-info">
+        <div class="hist-name">${h.cliente ? h.cliente + ' · ' : ''}${h.plano}</div>
+        <div class="hist-meta">${h.tipo} · ${h.vidas} vida${h.vidas !== 1 ? 's' : ''} · ${new Date(h.criado_em).toLocaleDateString('pt-BR')}</div>
+      </div>
+      <div class="hist-right">
+        ${total > 0 ? `<span class="hist-value">${fmt(total)}</span>` : ''}
+        <span class="tag ${h.enviado_wa ? 'tag-green' : 'tag-gray'}">${h.enviado_wa ? '✅ Enviada' : '📋 Gerada'}</span>
+      </div>
+    </div>`;
+}
+
+async function reabrirCotacao(id) {
+  const hist = await Cotacao.getHistorico(APP.user.id, 200);
+  const entry = hist.find(h => h.id === id);
+  if (!entry?.payload) return;
+  APP.ultimaCotacao = entry.payload;
+  APP.ultimaRede = null;
+  renderResultado(entry.payload.resultado);
+  document.getElementById('btnPDF').style.display = '';
+  document.getElementById('btnWA').style.display  = '';
+  navTo('cotacao');
+  showToast('📋 Cotação carregada', 'info');
+}
+
+// ─────────────────────────────────────────────────
+// PERFIL
+// ─────────────────────────────────────────────────
+function carregarPerfil() {
+  const p = APP.perfil;
+  if (!p) return;
+  const isPro = ['pro','corretora','master'].includes(p.plano);
+  document.getElementById('pNome').value  = p.nome      || '';
+  document.getElementById('pTel').value   = p.telefone  || '';
+  document.getElementById('pSusep').value = p.susep     || '';
+  document.getElementById('pEmail').value = APP.user.email || '';
+  document.getElementById('pPlanoNome').textContent = isPro ? '⭐ Plano PRO' : '🆓 Plano Grátis';
+  document.getElementById('pPlanoDesc').textContent = isPro ? 'Cotações ilimitadas' : '5 cotações por mês';
+
+  // stats
+  Cotacao.getHistorico(APP.user.id, 200).then(hist => {
+    document.getElementById('pStatCot').textContent   = hist.length;
+    document.getElementById('pStatWa').textContent    = hist.filter(h => h.enviado_wa).length;
+    document.getElementById('pStatVidas').textContent = hist.reduce((s, h) => s + (h.vidas || 0), 0);
+  });
+}
+
+async function salvarPerfil() {
+  const updates = {
+    nome:     document.getElementById('pNome').value.trim(),
+    telefone: document.getElementById('pTel').value.trim(),
+    susep:    document.getElementById('pSusep').value.trim(),
+    atualizado_em: new Date().toISOString()
+  };
+  const { error } = await db.from('profiles').update(updates).eq('id', APP.user.id);
+  if (error) { showToast('❌ Erro ao salvar.', 'error'); return; }
+  APP.perfil = { ...APP.perfil, ...updates };
+  atualizarUI();
+  showToast('✅ Perfil atualizado!', 'success');
+}
+
+// ─────────────────────────────────────────────────
+// CARREGAR TABELAS → populando selects
+// ─────────────────────────────────────────────────
+async function carregarTabelasUI() {
+  try {
+    APP.tabelas = await Cotacao.carregarTabelas();
+    const { operadoras } = APP.tabelas;
+
+    const selOp = document.getElementById('fOperadora');
+    selOp.innerHTML = operadoras.map(o => `<option value="${o.id}">${o.nome}</option>`).join('');
+    await onOperadoraChange();
+  } catch(e) {
+    console.error(e);
+    showToast('⚠️ Erro ao carregar tabelas.', 'error');
+  }
+}
+
+async function onOperadoraChange() {
+  const operadoraId = document.getElementById('fOperadora').value;
+  const tipos = Cotacao.getTiposPorOperadora(APP.tabelas, operadoraId);
+
+  const group = document.getElementById('fTiposGroup');
+  group.innerHTML = tipos.map((t, i) => `
+    <div class="rpill">
+      <input type="radio" name="tipoContrato" id="tipo_${t.id}" value="${t.id}" ${i === 0 ? 'checked' : ''} onchange="onTipoChange('${t.id}')">
+      <label for="tipo_${t.id}">${t.nome}</label>
+    </div>`).join('');
+
+  if (tipos.length) {
+    APP.tipoSelecionado = tipos[0];
+    atualizarPlanos(tipos[0].id);
+  }
+}
+
+function onTipoChange(tipoId) {
+  APP.tipoSelecionado = APP.tabelas.tipos.find(t => t.id === tipoId);
+  atualizarPlanos(tipoId);
+}
+
+function atualizarPlanos(tipoId) {
+  const planos = Cotacao.getPlanosPorTipo(APP.tabelas, tipoId);
+  const sel    = document.getElementById('fPlano');
+  sel.innerHTML = planos.map(p => `<option value="${p.id}">${p.nome}</option>`).join('');
+}
+
+// ─────────────────────────────────────────────────
+// GERAR COTAÇÃO
+// ─────────────────────────────────────────────────
+async function gerarCotacao() {
+  // Verificar limite
+  const isPro = ['pro','corretora','master'].includes(APP.perfil.plano);
+  if (!isPro) {
+    // Resetar contador se mudou o mês
+    const hoje = new Date().toISOString().slice(0, 10);
+    if (APP.perfil.ultimo_reset !== hoje) {
+      await db.from('profiles').update({ cotacoes_mes: 0, ultimo_reset: hoje }).eq('id', APP.user.id);
+      APP.perfil.cotacoes_mes = 0;
+      APP.perfil.ultimo_reset = hoje;
+    }
+    if ((APP.perfil.cotacoes_mes || 0) >= 5) {
+      showToast('⛔ Limite mensal atingido. Faça upgrade!', 'error');
+      setTimeout(() => window.location.href = 'pricing.html', 1200);
+      return;
+    }
+  }
+
+  const tipoId   = document.querySelector('input[name="tipoContrato"]:checked')?.value;
+  const planoId  = document.getElementById('fPlano').value;
+  const idadesRaw = document.getElementById('fIdades').value.trim();
+  const cliente  = document.getElementById('fCliente').value.trim();
+  const incluirRede = document.getElementById('cRede').checked;
+
+  if (!tipoId || !planoId) { showToast('⚠️ Selecione tipo e plano.', 'error'); return; }
+  if (!idadesRaw) { showToast('⚠️ Informe as idades dos beneficiários.', 'error'); return; }
+
+  const coparts = [];
+  if (document.getElementById('cParcial').checked) coparts.push('PARCIAL');
+  if (document.getElementById('cTotal').checked)   coparts.push('TOTAL');
+  if (!coparts.length) { showToast('⚠️ Selecione ao menos uma coparticipação.', 'error'); return; }
+
+  const coberturas = [];
+  if (document.getElementById('cAmb').checked) coberturas.push('amb');
+  if (document.getElementById('cEnf').checked) coberturas.push('enf');
+  if (document.getElementById('cApt').checked) coberturas.push('apt');
+  if (!coberturas.length) { showToast('⚠️ Selecione ao menos uma cobertura.', 'error'); return; }
+
+  const idades = idadesRaw.split(/[\s,]+/).map(i => i.trim()).filter(i => i !== '');
+  if (idades.length > 30) { showToast('⚠️ Máximo de 30 beneficiários.', 'error'); return; }
+
+  const btn = document.getElementById('btnGerar');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Gerando...';
+
+  try {
+    // Dados para meta
+    const operadora = APP.tabelas.operadoras.find(o => o.id === document.getElementById('fOperadora').value);
+    const tipo      = APP.tabelas.tipos.find(t => t.id === tipoId);
+    const plano     = APP.tabelas.planos.find(p => p.id === planoId);
+
+    const meta = {
+      operadoraId:   operadora.id,
+      operadoraNome: operadora.nome,
+      tipoNome:      tipo.nome,
+      planoNome:     plano.nome,
+      cliente,
+      corretorNome:  document.getElementById('fNomeCorretor').value,
+      corretorTel:   document.getElementById('fTelCorretor').value,
+    };
+
+    const resultado = Cotacao.processar(APP.tabelas, { planoId, coparts, idades, coberturas });
+
+    if (!resultado.itens.length) {
+      showToast('⚠️ Nenhum valor encontrado para essa combinação.', 'error');
+      return;
+    }
+
+    // Rede de atendimento
+    let rede = null;
+    if (incluirRede) {
+      rede = await Cotacao.getRedeAtendimento(operadora.id, 'Manaus');
+    }
+
+    // Salvar
+    await Cotacao.salvar(APP.user.id, meta, resultado);
+
+    // Incrementar contador
+    if (!isPro) {
+      const novo = (APP.perfil.cotacoes_mes || 0) + 1;
+      await db.from('profiles').update({ cotacoes_mes: novo }).eq('id', APP.user.id);
+      APP.perfil.cotacoes_mes = novo;
+      atualizarUI();
+    }
+
+    APP.ultimaCotacao = { meta, resultado };
+    APP.ultimaRede    = rede;
+
+    renderResultado(resultado);
+    document.getElementById('btnPDF').style.display = '';
+    document.getElementById('btnWA').style.display  = '';
+    showToast('✅ Cotação gerada com sucesso!', 'success');
+
+  } catch(e) {
+    console.error(e);
+    showToast('❌ Erro ao gerar cotação. Tente novamente.', 'error');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = 'Gerar Cotação →';
+  }
+}
+
+// ─────────────────────────────────────────────────
+// RENDERIZAR RESULTADO
+// ─────────────────────────────────────────────────
+function renderResultado(resultado) {
+  const coparts = Object.keys(resultado.totais);
+  const mostraAmbas = coparts.length > 1;
+
+  let html = '<div style="padding:14px;display:flex;flex-direction:column;gap:0;">';
+
+  resultado.itens.forEach((b, idx) => {
+    const copartsTabs = mostraAmbas ? ['PARCIAL', 'TOTAL'] : coparts;
+    const labels = { amb: '🏥 Ambulatorial', enf: '🛏 Enfermaria', apt: '🌟 Apartamento' };
+
+    const tabelasHTML = copartsTabs.map(cp => {
+      const linhas = b.coparts[cp] || [];
+      if (!linhas.length) return '';
+      return `
+        ${mostraAmbas ? `<div class="benef-copart-label">${cp === 'PARCIAL' ? 'Com Coparticipação' : 'Sem Coparticipação'}</div>` : ''}
+        <table class="benef-table">
+          <thead>
+            <tr>
+              <th>Cobertura</th>
+              <th style="text-align:right;">Promo 3m</th>
+              <th style="text-align:right;">Normal</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${linhas.map(l => `
+              <tr>
+                <td style="color:var(--ink2);font-weight:500;">${labels[l.cobertura] || l.cobertura}</td>
+                <td>
+                  <div class="price-promo">${fmt(l.vDesc)}</div>
+                  <div class="price-label">com desconto</div>
+                </td>
+                <td><div class="price-normal">${fmt(l.vNormal)}</div></td>
+              </tr>`).join('')}
+          </tbody>
+        </table>`;
+    }).join('');
+
+    html += `
+      <div class="benef-card">
+        <div class="benef-head">
+          <div class="benef-num">${b.idx}</div>
+          <span style="font-size:13px;font-weight:700;color:white;">Beneficiário · ${b.idade} anos</span>
+          <span style="font-size:11px;color:rgba(255,255,255,0.55);margin-left:4px;">faixa ${b.faixa}</span>
+        </div>
+        ${tabelasHTML}
+      </div>`;
+  });
+
+  // Resumo
+  html += '<div class="summary-block">';
+  coparts.forEach(cp => {
+    const t = resultado.totais[cp] || {};
+    Object.entries(t).filter(([, v]) => v > 0).forEach(([cob, v]) => {
+      const labels = { amb: 'Amb', enf: 'Enf', apt: 'Apt' };
+      html += `<div class="summary-item">
+        ${mostraAmbas ? `<div class="summary-label">${cp === 'PARCIAL' ? 'COPART' : 'SEM COPART'} · ${labels[cob]}</div>` : `<div class="summary-label">${labels[cob]}</div>`}
+        <div class="summary-value">${fmt(v)}</div>
+      </div>`;
+    });
+  });
+  html += `<div class="summary-item"><div class="summary-label">Vidas</div><div class="summary-value">${resultado.itens.length}</div></div>`;
+  html += '</div></div>';
+
+  document.getElementById('resultContainer').innerHTML = html;
+}
+
+// ─────────────────────────────────────────────────
+// PDF + WHATSAPP
+// ─────────────────────────────────────────────────
+function abrirPDF() {
+  if (!APP.ultimaCotacao) { showToast('⚠️ Gere uma cotação primeiro.', 'error'); return; }
+  const html = PDF.gerarHTML({
+    meta:       APP.ultimaCotacao.meta,
+    resultado:  APP.ultimaCotacao.resultado,
+    perfil: {
+      nome:     document.getElementById('fNomeCorretor').value || APP.perfil.nome,
+      telefone: document.getElementById('fTelCorretor').value  || APP.perfil.telefone,
+      susep:    APP.perfil.susep
+    },
+    rede: APP.ultimaRede
+  });
+  PDF.abrir(html);
+}
+
+function enviarWA() {
+  if (!APP.ultimaCotacao) { showToast('⚠️ Gere uma cotação primeiro.', 'error'); return; }
+  const txt = gerarTextoWA();
+  window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, '_blank');
+  marcarWAEnviado();
+  showToast('💬 Abrindo WhatsApp...', 'info');
+}
+function enviarWAModal() { PDF.fechar(); enviarWA(); }
+
+function gerarTextoWA() {
+  const { meta, resultado } = APP.ultimaCotacao;
+  const corr = document.getElementById('fNomeCorretor').value || APP.perfil.nome || '';
+  const tel  = document.getElementById('fTelCorretor').value  || APP.perfil.telefone || '';
+  const hoje = new Date().toLocaleDateString('pt-BR');
+  const labels = { amb: '🏥 Ambulatorial', enf: '🛏 Enfermaria', apt: '🌟 Apartamento' };
+
+  let txt = `💊 *COTAÇÃO ${meta.operadoraNome}* — ${hoje}\n`;
+  if (meta.cliente) txt += `👤 Cliente: *${meta.cliente}*\n`;
+  txt += `📋 ${meta.tipoNome} · ${meta.planoNome}\n`;
+  txt += `———————————————\n\n`;
+
+  resultado.itens.forEach((b, i) => {
+    txt += `*${i+1}. Beneficiário — ${b.idade} anos* (faixa ${b.faixa})\n`;
+    Object.entries(b.coparts).forEach(([cp, linhas]) => {
+      if (linhas.length > 1) txt += `_${cp === 'PARCIAL' ? 'Com Copart.' : 'Sem Copart.'}_\n`;
+      linhas.forEach(l => {
+        txt += `${labels[l.cobertura]}: *${fmt(l.vDesc)}* (3m) → ${fmt(l.vNormal)}\n`;
+      });
+    });
+    txt += '\n';
+  });
+
+  txt += `———————————————\n`;
+  Object.entries(resultado.totais).forEach(([cp, t]) => {
+    Object.entries(t).filter(([, v]) => v > 0).forEach(([cob, v]) => {
+      txt += `Total ${labels[cob]}${Object.keys(resultado.totais).length > 1 ? ` (${cp})` : ''}: *${fmt(v)}*\n`;
+    });
+  });
+
+  txt += `\n👥 ${resultado.itens.length} vida${resultado.itens.length !== 1 ? 's' : ''}\n`;
+  txt += `⭐ Desconto válido pelos 3 primeiros meses.\n`;
+  if (corr) txt += `\n📞 Corretor: ${corr}${tel ? ' · ' + tel : ''}`;
+  return txt;
+}
+
+async function marcarWAEnviado() {
+  const hist = await Cotacao.getHistorico(APP.user.id, 1);
+  if (hist.length) {
+    await db.from('cotacoes').update({ enviado_wa: true }).eq('id', hist[0].id);
+  }
+}
+
+// Fechar modal clicando fora
+document.getElementById('pdfModal').addEventListener('click', e => {
+  if (e.target === document.getElementById('pdfModal')) PDF.fechar();
+});
+</script>
+</body>
+</html>
